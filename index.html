@@ -1,160 +1,111 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="ja">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Live2D物理演算移植ツール</title>
-    <link rel="stylesheet" href="style.css">
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=Noto+Sans+JP:wght@400;500;700&display=swap" rel="stylesheet">
-    <!-- Local Scripts for Standalone App -->
-    <script src="lucide.min.js"></script>
-    <script src="jszip.min.js"></script>
-    <script src="filesaver.min.js"></script>
-    <link rel="manifest" href="manifest.json">
-    <script>
-        if ('serviceWorker' in navigator) {
-            window.addEventListener('load', () => {
-                navigator.serviceWorker.register('./sw.js').catch(err => console.log('SW error', err));
-            });
-        }
-    </script>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Live2D物理演算移植ツール</title>
+  <link rel="icon" href="icon-192.png">
+  <link rel="manifest" href="manifest.json">
+  <link rel="stylesheet" href="style.css">
+  <script defer src="jszip.min.js"></script>
+  <script defer src="app.js"></script>
 </head>
 <body>
-    <div class="container">
-        <header>
-            <h1>Live2D物理演算移植ツール</h1>
-            <p class="subtitle">0.1.0-alpha.1(20260327) made by Naki</p>
-        </header>
+  <svg style="display:none" hidden aria-hidden="true">
+    <symbol id="i-up" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M17 8l-5-5-5 5M12 3v12"/></symbol>
+    <symbol id="i-go" viewBox="0 0 24 24"><path d="m13 17 5-5-5-5M6 17l5-5-5-5"/></symbol>
+    <symbol id="i-dl" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"/></symbol>
+    <symbol id="i-rst" viewBox="0 0 24 24"><path d="M3 12a9 9 0 0 1 15-6.7L21 8m0-5v5h-5M21 12a9 9 0 0 1-15 6.7L3 16m0 5v-5h5"/></symbol>
+    <symbol id="i-undo" viewBox="0 0 24 24"><path d="M9 14 4 9l5-5M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></symbol>
+    <symbol id="i-x" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></symbol>
+    <symbol id="i-chev" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
+    <symbol id="i-help" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M9.1 9a3 3 0 0 1 5.8 1c0 2-3 2.5-3 4"/><circle cx="12" cy="17.5" r="0.6" fill="currentColor"/></symbol>
+  </svg>
 
-        <div class="app-grid">
-            <!-- Source Panel -->
-            <div class="card source-card">
-                <div class="card-title">
-                    <span>ソースモデル (Source)</span>
-                    <i data-lucide="file-input"></i>
-                </div>
-                
-                <div id="source-drop" class="file-drop-area" tabindex="0" role="button" aria-label="ソースモデルの .physics3.json を選択">
-                    <p>.physics3.jsonをここにクリックまたはドラッグ＆ドロップ</p>
-                    <input type="file" id="source-input" class="hidden-input" accept=".json">
-                    <div id="source-filename" class="item-meta" style="margin-top: 10px;">ファイルが選択されていません</div>
-                </div>
+  <div class="app">
+    <header class="topbar">
+      <div class="brand">
+        <span class="brand-mark"><img src="icon-192.png" alt="" width="26" height="26"></span>
+        <h1>Live2D物理演算移植ツール</h1>
+        <span class="ver">v0.3.0</span>
+      </div>
+      <div class="top-actions">
+        <button id="undo-btn" class="btn-sec" disabled title="直前の操作を取り消す"><svg class="ic"><use href="#i-undo"/></svg> 取り消し</button>
+        <button id="reset-btn" class="btn-sec"><svg class="ic"><use href="#i-rst"/></svg> リセット</button>
+        <button id="top-download-btn" class="btn-sec" disabled><svg class="ic"><use href="#i-dl"/></svg> <span id="top-dl-label">書き出し</span></button>
+        <button id="help-btn" class="btn-sec" title="使い方・機能ガイド"><svg class="ic"><use href="#i-help"/></svg> 使い方</button>
+      </div>
+    </header>
 
-                <div class="metadata-grid">
-                    <div class="metadata-item">
-                        <span class="metadata-label">グループ数</span>
-                        <span id="source-groups-count" class="metadata-value">0</span>
-                    </div>
-                    <div class="metadata-item">
-                        <span class="metadata-label">合計入力数</span>
-                        <span id="source-inputs-count" class="metadata-value">0</span>
-                    </div>
-                    <div class="metadata-item">
-                        <span class="metadata-label">合計出力数</span>
-                        <span id="source-outputs-count" class="metadata-value">0</span>
-                    </div>
-                    <div class="metadata-item">
-                        <span class="metadata-label">合計振り子数（軸を除く）</span>
-                        <span id="source-vertices-count" class="metadata-value">0</span>
-                    </div>
-                </div>
-
-                <div class="search-wrapper">
-                    <input type="text" id="source-search" class="search-input" placeholder="グループを検索...">
-                </div>
-
-                <div class="list-container" id="source-list">
-                    <div class="list-item" style="justify-content: center; color: var(--text-secondary); height: 100%; align-items: center;">
-                        ファイルを読み込んで設定を表示してください
-                    </div>
-                </div>
-                
-                <div class="card-footer-actions">
-                   <button id="transfer-btn" class="transfer-btn-inline" disabled title="選択したグループを移植">
-                       <i data-lucide="chevrons-right"></i>
-                       移植実行
-                   </button>
-                </div>
-            </div>
-
-            <!-- Target Panel -->
-            <div class="card target-card">
-                <div class="card-title">
-                    <span>ターゲットモデル (Target)</span>
-                    <i data-lucide="file-output"></i>
-                </div>
-
-                <div id="target-drop" class="file-drop-area" tabindex="0" role="button" aria-label="ターゲットモデルの .physics3.json を選択（.cdi3.json も可）">
-                    <p>ターゲット（複数可）をドラッグ＆ドロップ</p>
-                    <input type="file" id="target-input" class="hidden-input" accept=".json" multiple>
-                    <div id="target-count" class="item-meta" style="margin-top: 10px;">ターゲット未選択</div>
-                </div>
-
-                <div class="metadata-grid">
-                    <div class="metadata-item">
-                        <span class="metadata-label">グループ数</span>
-                        <span id="target-groups-count" class="metadata-value">0</span>
-                    </div>
-                    <div class="metadata-item">
-                        <span class="metadata-label">合計入力数</span>
-                        <span id="target-inputs-count" class="metadata-value">0</span>
-                    </div>
-                    <div class="metadata-item">
-                        <span class="metadata-label">合計輸出数</span>
-                        <span id="target-outputs-count" class="metadata-value">0</span>
-                    </div>
-                    <div class="metadata-item">
-                        <span class="metadata-label">合計振り子数（軸を除く）</span>
-                        <span id="target-vertices-count" class="metadata-value">0</span>
-                    </div>
-                </div>
-
-                <div class="search-wrapper">
-                    <input type="text" id="target-search" class="search-input" placeholder="グループを検索...">
-                </div>
-
-                <div class="list-container" id="target-list">
-                    <div class="list-item" style="justify-content: center; color: var(--text-secondary); height: 100%; align-items: center;">
-                        選択されたターゲットファイルがここに表示されます
-                    </div>
-                </div>
-            </div>
+    <main class="studio-grid">
+      <!-- Left: Source Column -->
+      <section class="col source-card">
+        <div class="col-head">
+          <span>ソースモデル (Source)</span>
+          <button id="select-all-btn" class="link-btn" disabled>全選択</button>
         </div>
-
-        <div class="footer-actions">
-            <button id="download-btn" class="download-btn" disabled>
-                <i data-lucide="download"></i>
-                物理設定を書き出し
-            </button>
-            <button id="reset-btn" class="secondary">
-                <i data-lucide="refresh-cw"></i>
-                リセット
-            </button>
-            <button id="undo-btn" class="secondary" disabled title="直前の移植を取り消す">
-                <i data-lucide="undo-2"></i>
-                取り消し
-            </button>
+        <div id="source-drop" class="drop-box" tabindex="0" role="button" aria-label="ソースモデルの .physics3.json を選択">
+          <input type="file" id="source-input" class="hidden-input" accept=".json">
+          <div id="source-filebar" class="file-bar">
+            <svg class="ic muted"><use href="#i-up"/></svg>
+            <div class="file-bar-txt">
+              <b id="source-filename">.physics3.json をドロップ／選択</b>
+              <span id="source-sub" class="muted">クリックでファイルを開く</span>
+            </div>
+            <span id="source-badge" class="ok-dot" hidden>✓</span>
+          </div>
         </div>
+        <div class="kpi-row">
+          <div class="kpi"><b id="source-groups">0</b><span>グループ</span></div>
+          <div class="kpi"><b id="source-inputs">0</b><span>入力</span></div>
+          <div class="kpi"><b id="source-outputs">0</b><span>出力</span></div>
+          <div class="kpi"><b id="source-vertices">0</b><span>振り子</span></div>
+        </div>
+        <div class="search-wrap"><input type="text" id="source-search" class="field" placeholder="物理グループを検索..."></div>
+        <div id="source-list" class="scroll-list"></div>
+      </section>
+
+      <!-- Center: Permanent Cubism Physics Inspector & Preview -->
+      <section class="col inspector-col" id="inspector-host"></section>
+
+      <!-- Right: Target Column -->
+      <section class="col target-card">
+        <div class="col-head">
+          <span>ターゲットモデル (Target)</span>
+          <span id="target-file-count" class="muted">0 ファイル</span>
+        </div>
+        <div id="target-drop" class="drop-box compact" tabindex="0" role="button" aria-label="ターゲットモデルの .physics3.json または .cdi3.json を選択">
+          <input type="file" id="target-input" class="hidden-input" accept=".json" multiple>
+          <div class="file-bar">
+            <svg class="ic muted"><use href="#i-up"/></svg>
+            <div class="file-bar-txt">
+              <b>.physics3.json / .cdi3.json をドロップ</b>
+              <span id="target-cdi-status" class="muted">複数追加可・パラメータ照合対応</span>
+            </div>
+          </div>
+        </div>
+        <div class="kpi-row">
+          <div class="kpi"><b id="target-groups">0</b><span>グループ</span></div>
+          <div class="kpi"><b id="target-inputs">0</b><span>入力</span></div>
+          <div class="kpi"><b id="target-outputs">0</b><span>出力</span></div>
+          <div class="kpi"><b id="target-vertices">0</b><span>振り子</span></div>
+        </div>
+        <div class="search-wrap"><input type="text" id="target-search" class="field" placeholder="ファイル／グループを検索..."></div>
+        <div id="target-list" class="scroll-list"></div>
+        <div class="cta-stack">
+          <button id="transfer-btn" class="btn-primary" disabled><svg class="ic"><use href="#i-go"/></svg> <span id="transfer-label">移植実行</span></button>
+          <button id="download-btn" class="btn-outline" disabled><svg class="ic"><use href="#i-dl"/></svg> <span id="download-label">物理設定を書き出し</span></button>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <div id="modal-overlay" class="modal-overlay" role="dialog" aria-modal="true">
+    <div class="modal-content">
+      <div class="modal-header"><h2 id="modal-title"></h2></div>
+      <div class="modal-body" id="modal-body"></div>
+      <div class="modal-footer"><button id="modal-ok" class="btn-primary">閉じる</button></div>
     </div>
-
-    <!-- Custom Modal -->
-    <div id="modal-overlay" class="modal-overlay">
-        <div class="modal-content">
-            <div class="modal-header">
-                <h2 id="modal-title">タイトル</h2>
-            </div>
-            <div class="modal-body" id="modal-body">
-                内容
-            </div>
-            <div class="modal-footer">
-                <button id="modal-ok">了解</button>
-            </div>
-        </div>
-    </div>
-
-    <script src="app.js"></script>
-    <script>
-        lucide.createIcons();
-    </script>
+  </div>
 </body>
 </html>
