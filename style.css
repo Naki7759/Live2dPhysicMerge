@@ -360,3 +360,29 @@ button.secondary {
 ::-webkit-scrollbar-thumb:hover {
   background: var(--accent-color);
 }
+
+/* --- 2026-12-15 --- */
+.hidden-input {
+  display: none;
+}
+
+.warn-badge {
+  color: #ffb74d;
+  font-size: 10px;
+}
+
+.warn-list {
+  color: #ffb74d;
+  font-size: 11px;
+  word-break: break-all;
+}
+
+button.secondary:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.file-drop-area:focus-visible {
+  outline: 2px solid var(--accent-color);
+  outline-offset: 2px;
+}

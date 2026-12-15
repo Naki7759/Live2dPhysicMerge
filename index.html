@@ -34,7 +34,7 @@
                     <i data-lucide="file-input"></i>
                 </div>
                 
-                <div id="source-drop" class="file-drop-area">
+                <div id="source-drop" class="file-drop-area" tabindex="0" role="button" aria-label="ソースモデルの .physics3.json を選択">
                     <p>.physics3.jsonをここにクリックまたはドラッグ＆ドロップ</p>
                     <input type="file" id="source-input" class="hidden-input" accept=".json">
                     <div id="source-filename" class="item-meta" style="margin-top: 10px;">ファイルが選択されていません</div>
@@ -54,7 +54,7 @@
                         <span id="source-outputs-count" class="metadata-value">0</span>
                     </div>
                     <div class="metadata-item">
-                        <span class="metadata-label">合計振り子数</span>
+                        <span class="metadata-label">合計振り子数（軸を除く）</span>
                         <span id="source-vertices-count" class="metadata-value">0</span>
                     </div>
                 </div>
@@ -84,7 +84,7 @@
                     <i data-lucide="file-output"></i>
                 </div>
 
-                <div id="target-drop" class="file-drop-area">
+                <div id="target-drop" class="file-drop-area" tabindex="0" role="button" aria-label="ターゲットモデルの .physics3.json を選択（.cdi3.json も可）">
                     <p>ターゲット（複数可）をドラッグ＆ドロップ</p>
                     <input type="file" id="target-input" class="hidden-input" accept=".json" multiple>
                     <div id="target-count" class="item-meta" style="margin-top: 10px;">ターゲット未選択</div>
@@ -104,7 +104,7 @@
                         <span id="target-outputs-count" class="metadata-value">0</span>
                     </div>
                     <div class="metadata-item">
-                        <span class="metadata-label">合計振り子数</span>
+                        <span class="metadata-label">合計振り子数（軸を除く）</span>
                         <span id="target-vertices-count" class="metadata-value">0</span>
                     </div>
                 </div>
@@ -129,6 +129,10 @@
             <button id="reset-btn" class="secondary">
                 <i data-lucide="refresh-cw"></i>
                 リセット
+            </button>
+            <button id="undo-btn" class="secondary" disabled title="直前の移植を取り消す">
+                <i data-lucide="undo-2"></i>
+                取り消し
             </button>
         </div>
     </div>
